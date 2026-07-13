@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Gov-Navigator — PH Government Service Guide</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 0%, #1e1e38 0%, #0d0d1e 100%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+            
+            --accent-green: #22c55e;
+            --accent-green-bg: rgba(34, 197, 94, 0.15);
+            
+            --accent-amber: #f59e0b;
+            --accent-amber-bg: rgba(245, 158, 11, 0.15);
+            
+            --bubble-user: linear-gradient(135deg, #4f46e5, #3730a3);
+            --bubble-bot: rgba(30, 41, 59, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* App Layout Container */
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            max-width: 1200px;
+            max-height: 850px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: var(--glass-shadow);
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            overflow: hidden;
+            margin: 20px;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 900px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                margin: 0;
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+            
+            .sidebar {
+                display: none !important;
+            }
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            background: rgba(15, 23, 42, 0.4);
+            border-right: 1px solid var(--glass-border);
+            padding: 30px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            overflow-y: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            font-size: 28px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.5));
+        }
+
+        .brand-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .disclaimer-card {
+            background: rgba(245, 158, 11, 0.05);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 12px;
+            color: #fcd34d;
+            line-height: 1.5;
+            display: flex;
+            gap: 10px;
+        }
+
+        .disclaimer-card i {
+            margin-top: 2px;
+            font-size: 14px;
+        }
+
+        .quick-queries {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .quick-queries-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .query-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 12px 16px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .query-btn:hover {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .query-btn i {
+            color: var(--primary);
+            font-size: 11px;
+            opacity: 0;
+            transition: all 0.2s ease;
+        }
+
+        .query-btn:hover i {
+            opacity: 1;
+            transform: translateX(3px);
+        }
+
+        /* Chat Window Area */
+        .chat-window {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.1);
+        }
+
+        /* Chat Header */
+        .chat-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 23, 42, 0.2);
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .bot-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .bot-status-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .bot-status-sub {
+            font-size: 11px;
+            color: var(--accent-green);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.8); opacity: 0.5; }
+        }
+
+        /* Messages Container */
+        .messages-container {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+            max-width: 85%;
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+        }
+
+        .message-bubble {
+            padding: 16px 20px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .message.user .message-bubble {
+            background: var(--bubble-user);
+            border-bottom-right-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .message.bot .message-bubble {
+            background: var(--bubble-bot);
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Service Cards Styling */
+        .service-card {
+            margin-top: 10px;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 20px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .service-header {
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .service-title-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .service-agency {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .service-name-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .verified-badge {
+            background: var(--accent-green-bg);
+            color: var(--accent-green);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .service-details-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .detail-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .detail-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-label i {
+            color: var(--primary);
+            font-size: 12px;
+        }
+
+        .detail-content {
+            font-size: 13.5px;
+            color: var(--text-primary);
+        }
+
+        /* Requirements checklist */
+        .req-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-left: 2px;
+        }
+
+        .req-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .req-item i {
+            color: var(--primary);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .fees-badge-highlight {
+            background: var(--accent-amber-bg);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-top: 4px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .service-footer {
+            border-top: 1px solid var(--glass-border);
+            padding-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .source-link-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .source-link-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .verified-date-tag {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 6px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--text-secondary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        /* Input Panel Area */
+        .chat-input-panel {
+            padding: 24px 30px;
+            border-top: 1px solid var(--glass-border);
+            background: rgba(15, 23, 42, 0.3);
+        }
+
+        .input-wrapper {
+            display: flex;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 6px 6px 6px 20px;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: rgba(99, 102, 241, 0.6);
+            background: rgba(99, 102, 241, 0.02);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+        }
+
+        .chat-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            height: 44px;
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .send-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .send-btn:disabled {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Empty State */
+        .empty-state {
+            margin: auto;
+            text-align: center;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .empty-icon {
+            font-size: 54px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 15px rgba(99, 102, 241, 0.3));
+        }
+
+        .empty-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .empty-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .empty-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .sugg-chip {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sugg-chip:hover {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-compass brand-icon"></i>
+                <h1 class="brand-name">Gov-Navigator</h1>
+            </div>
+            
+            <p class="sidebar-desc">
+                Your instant, grounded reference guide for Philippine government transactions. We verify our data directly from official Citizen's Charters.
+            </p>
+            
+            <div class="disclaimer-card">
+                <i class="fa-solid fa-circle-info"></i>
+                <div>
+                    <strong>RAG-Grounded Answers Only</strong><br>
+                    This assistant does not guess. If it is not in our official Citizen's Charter catalog, it will not speculate.
+                </div>
+            </div>
+            
+            <div class="quick-queries">
+                <h3 class="quick-queries-title">Suggested Inquiries</h3>
+                
+                <button class="query-btn" onclick="sendQuickQuery('nbi clearance requirements')">
+                    NBI Clearance Requirements
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                
+                <button class="query-btn" onclick="sendQuickQuery('how to apply passport')">
+                    Passport Application
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                
+                <button class="query-btn" onclick="sendQuickQuery('barangay clearance fee')">
+                    Barangay Clearance Fee
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                
+                <button class="query-btn" onclick="sendQuickQuery('how to get birth certificate psa')">
+                    PSA Birth Certificate
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                
+                <button class="query-btn" onclick="sendQuickQuery('pag-ibig registration')">
+                    Pag-IBIG Registration
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Chat Area -->
+        <main class="chat-window">
+            
+            <!-- Chat Header -->
+            <header class="chat-header">
+                <div class="chat-header-info">
+                    <div class="bot-avatar">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h2 class="bot-status-title">NaviBot</h2>
+                        <div class="bot-status-sub">
+                            <span class="pulse-dot"></span>
+                            Online & Grounded
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <span style="font-size: 11px; color: var(--text-secondary);">v1.0 (Phase 1 MVP)</span>
+                </div>
+            </header>
+            
+            <!-- Messages List -->
+            <div class="messages-container" id="messages-container">
+                
+                <!-- Empty State / Welcome Screen -->
+                <div class="empty-state" id="empty-state">
+                    <i class="fa-solid fa-comments empty-icon"></i>
+                    <h3 class="empty-title">Ask NaviBot</h3>
+                    <p class="empty-desc">
+                        Ask questions in English or Taglish about documents, fees, processing times, and locations of common Philippine government processes.
+                    </p>
+                    <div class="empty-suggestions">
+                        <span class="sugg-chip" onclick="sendQuickQuery('Requirements for SSS number')">SSS Registration</span>
+                        <span class="sugg-chip" onclick="sendQuickQuery('PhilHealth registration requirements')">PhilHealth PMRF</span>
+                        <span class="sugg-chip" onclick="sendQuickQuery('tin registration bir')">TIN Registration</span>
+                        <span class="sugg-chip" onclick="sendQuickQuery('paano kumuha ng National ID')">National ID</span>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- Input Area -->
+            <div class="chat-input-panel">
+                <form id="chat-form" onsubmit="handleChatSubmit(event)">
+                    <div class="input-wrapper">
+                        <input type="text" id="chat-input" class="chat-input" placeholder="Type your query here (e.g. 'requirements for passport')..." autocomplete="off">
+                        <button type="submit" id="send-btn" class="send-btn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+        </main>
+        
+    </div>
+
+    <script>
+        const messagesContainer = document.getElementById('messages-container');
+        const emptyState = document.getElementById('empty-state');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        // Scroll messages to bottom
+        function scrollToBottom() {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Send a quick query from suggested buttons
+        function sendQuickQuery(text) {
+            chatInput.value = text;
+            document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+        }
+
+        // Add a message bubble to the chat
+        function addMessage(contentHtml, isUser = false) {
+            // Hide empty state if visible
+            if (emptyState.style.display !== 'none') {
+                emptyState.style.display = 'none';
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            const avatarHtml = isUser 
+                ? '' 
+                : `<div class="bot-avatar" style="width:32px; height:32px; font-size:14px; border-radius:8px;"><i class="fa-solid fa-robot"></i></div>`;
+            
+            messageDiv.innerHTML = `
+                ${avatarHtml}
+                <div class="message-bubble">
+                    ${contentHtml}
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Add typing indicator
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing-indicator-container';
+            typingDiv.innerHTML = `
+                <div class="bot-avatar" style="width:32px; height:32px; font-size:14px; border-radius:8px;"><i class="fa-solid fa-robot"></i></div>
+                <div class="message-bubble" style="padding:12px 16px;">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        // Remove typing indicator
+        function removeTypingIndicator() {
+            const typingDiv = document.getElementById('typing-indicator-container');
+            if (typingDiv) {
+                typingDiv.remove();
+            }
+        }
+
+        // Handle chat form submit
+        async function handleChatSubmit(event) {
+            event.preventDefault();
+            const query = chatInput.value.trim();
+            if (!query) return;
+
+            // Clear input and disable
+            chatInput.value = '';
+            chatInput.disabled = true;
+            sendBtn.disabled = true;
+
+            // Add user message
+            addMessage(escapeHtml(query), true);
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            try {
+                const response = await fetch('/api/message/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+                
+                // Simulate network latency for smoother feel
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                removeTypingIndicator();
+
+                if (response.ok && data.status === 'success') {
+                    if (data.matched) {
+                        const html = renderServiceResponse(data.service);
+                        addMessage(html);
+                    } else {
+                        addMessage(`<p>${data.message}</p>`);
+                    }
+                } else {
+                    addMessage(`<p style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Error communicating with server. Please try again later.</p>`);
+                }
+
+            } catch (error) {
+                console.error(error);
+                removeTypingIndicator();
+                addMessage(`<p style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> A network error occurred. Please check your connection.</p>`);
+            } finally {
+                chatInput.disabled = false;
+                sendBtn.disabled = false;
+                chatInput.focus();
+            }
+        }
+
+        // Safe HTML escape helper
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.innerText = text;
+            return div.innerHTML;
+        }
+
+        // Format and render matched service data
+        function renderServiceResponse(service) {
+            // Requirements checklist items
+            let reqsHtml = '';
+            if (service.requirements && service.requirements.length > 0) {
+                reqsHtml = service.requirements.map(req => `
+                    <li class="req-item">
+                        <i class="fa-regular fa-square-check"></i>
+                        <span>${escapeHtml(req)}</span>
+                    </li>
+                `).join('');
+            } else {
+                reqsHtml = '<li>No requirements listed.</li>';
+            }
+
+            // Highlighting "FREE" inside fees
+            let feesHtml = escapeHtml(service.fees);
+            if (feesHtml.toLowerCase().includes('free')) {
+                feesHtml = `<div class="fees-badge-highlight"><i class="fa-solid fa-tag"></i> ${feesHtml}</div>`;
+            }
+
+            return `
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-title-container">
+                            <span class="service-agency">${escapeHtml(service.agency)}</span>
+                            <span class="service-name-text">${escapeHtml(service.service_name)}</span>
+                        </div>
+                        <div class="verified-badge">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Verified
+                        </div>
+                    </div>
+                    
+                    <div class="service-details-grid">
+                        <div class="detail-row">
+                            <span class="detail-label"><i class="fa-solid fa-list-check"></i> Requirements</span>
+                            <ul class="req-list">${reqsHtml}</ul>
+                        </div>
+                        
+                        <div class="detail-row">
+                            <span class="detail-label"><i class="fa-solid fa-hand-holding-dollar"></i> Fees</span>
+                            <div class="detail-content">${feesHtml}</div>
+                        </div>
+                        
+                        <div class="detail-row">
+                            <span class="detail-label"><i class="fa-solid fa-clock"></i> Processing Time</span>
+                            <div class="detail-content">${escapeHtml(service.processing_time)}</div>
+                        </div>
+                        
+                        <div class="detail-row">
+                            <span class="detail-label"><i class="fa-solid fa-map-location-dot"></i> Where to Process</span>
+                            <div class="detail-content">${escapeHtml(service.office_location)}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="service-footer">
+                        <a href="${service.source_url}" target="_blank" class="source-link-btn">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            Official Citizen's Charter
+                        </a>
+                        <span class="verified-date-tag">Verified on ${escapeHtml(service.last_verified)}</span>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
